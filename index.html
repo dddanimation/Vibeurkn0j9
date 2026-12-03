@@ -28,13 +28,30 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #000000;
+      background-color: #FFFFFF;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
     }
 
+    html.ar-active,
+    body.ar-active {
+      background-color: transparent !important;
+    }
+
+    video {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      object-fit: cover !important;
+      z-index: -2 !important;
+    }
+
     a-scene,
-    a-scene canvas {
+    a-scene canvas,
+    .a-canvas {
       background: transparent !important;
+      background-color: transparent !important;
     }
 
     /* Editorial Start & Loading Screens */
@@ -48,7 +65,6 @@
       justify-content: space-between;
       padding: env(safe-area-inset-top, 24px) 24px calc(env(safe-area-inset-bottom, 24px) + 20px) 24px;
       z-index: 9999;
-      transition: opacity 0.35s ease;
     }
 
     #loading-overlay {
@@ -56,7 +72,6 @@
       z-index: 9998;
     }
 
-    /* Top Bold Geometric Graphic Motif */
     .graphic-header {
       width: 100%;
       display: flex;
@@ -72,7 +87,6 @@
       display: block;
     }
 
-    /* Bottom-Left Stacked Typography Block */
     .editorial-footer {
       width: 100%;
       max-width: 420px;
@@ -113,7 +127,6 @@
       margin: 0 0 24px 0;
     }
 
-    /* Sharp Stark Action Button */
     #start-button {
       width: 100%;
       padding: 16px 20px;
@@ -130,7 +143,6 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     #start-button:active {
@@ -138,7 +150,6 @@
       color: var(--ink-black);
     }
 
-    /* Minimal Loading Bar */
     .loader-track {
       width: 100%;
       height: 4px;
@@ -159,7 +170,7 @@
       100% { transform: translateX(260%); }
     }
 
-    /* Live Camera HUD (Appears once AR is active) */
+    /* Live Camera HUD */
     #ar-hud {
       position: fixed;
       inset: 0;
@@ -205,18 +216,25 @@
     }
 
     .hud-bottom {
-      background: rgba(255, 255, 255, 0.94);
-      color: var(--ink-black);
+      background: #FFFFFF;
+      color: #000000;
       padding: 14px 16px;
-      border: 1px solid var(--ink-black);
+      border: 2px solid #000000;
       max-width: 340px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hud-bottom.is-locked {
+      background: #000000;
+      color: #FFFFFF;
     }
 
     .hud-status {
       font-size: 11px;
-      font-weight: 500;
-      color: var(--ink-muted);
-      margin: 0 0 2px 0;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 4px 0;
     }
 
     .hud-work-title {
@@ -281,42 +299,42 @@
         <a class="hud-btn" href="https://www.qrcky.net" target="_blank" rel="noopener">Website</a>
       </div>
     </div>
-    <div class="hud-bottom">
-      <p class="hud-status" id="tracking-status">Point camera at target</p>
+    <div class="hud-bottom" id="hud-card">
+      <p class="hud-status" id="tracking-status">Scanning — Point camera at target</p>
       <p class="hud-work-title">Foundations — Spatial Layer</p>
     </div>
   </div>
 
   <!-- A-Frame + MindAR Scene -->
   <a-scene
-    mindar-image="imageTargetSrc: https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/targets.mind; autoStart: false; uiLoading: no; uiScanning: yes; filterMinCF: 0.0001; filterBeta: 0.001;"
+    mindar-image="imageTargetSrc: https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/targets.mind; autoStart: false; uiLoading: no; uiScanning: yes; filterMinCF: 0.0001; filterBeta: 0.0005;"
     color-space="sRGB"
-    renderer="colorManagement: true; physicallyCorrectLights: true"
+    renderer="alpha: true"
     xr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
-    <a-assets>
+    <a-light type="ambient" intensity="1.2"></a-light>
+    <a-light type="directional" intensity="1.5" position="1 2 2"></a-light>
+
+    <a-assets timeout="30000">
       <a-asset-item
         id="sculpture"
         src="https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/enslaved.glb"
       ></a-asset-item>
     </a-assets>
 
-    <a-light type="ambient" intensity="0.8"></a-light>
-    <a-light type="directional" intensity="1.2" position="1 2 2"></a-light>
-
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
     <a-entity id="ar-target" mindar-image-target="targetIndex: 0">
-      <!-- Temporary anchor check; remove once model placement is verified -->
-      <a-box position="0 0 0" scale="0.05 0.05 0.05" material="color: yellow; opacity: 0.6"></a-box>
+      <!-- Temporary center marker to verify target lock -->
+      <a-box position="0 0 0" scale="0.06 0.06 0.06" material="color: yellow; opacity: 0.8"></a-box>
 
       <a-gltf-model
         id="sculpture-model"
         src="#sculpture"
-        position="0 0 0.05"
+        position="0 -0.4 0.1"
         rotation="0 0 0"
-        scale="0.1 0.1 0.1"
+        scale="0.05 0.05 0.05"
       ></a-gltf-model>
     </a-entity>
   </a-scene>
@@ -328,6 +346,7 @@
     const loadingTitle = document.getElementById('loading-title');
     const loadingStatus = document.getElementById('loading-status');
     const arHud = document.getElementById('ar-hud');
+    const hudCard = document.getElementById('hud-card');
     const trackingStatus = document.getElementById('tracking-status');
 
     const sceneEl = document.querySelector('a-scene');
@@ -337,11 +356,11 @@
     let arReady = false;
     let modelReady = false;
 
-    function maybeShowAR() {
-      if (arReady && modelReady) {
-        loadingOverlay.style.display = 'none';
-        arHud.style.display = 'flex';
-      }
+    function showAR() {
+      document.documentElement.classList.add('ar-active');
+      document.body.classList.add('ar-active');
+      loadingOverlay.style.display = 'none';
+      arHud.style.display = 'flex';
     }
 
     startButton.addEventListener('click', () => {
@@ -358,34 +377,53 @@
       arSystem.start();
     });
 
-    modelEl.addEventListener('model-loaded', () => {
-      modelReady = true;
-      maybeShowAR();
-    });
-
-    modelEl.addEventListener('model-error', (event) => {
-      loadingTitle.innerHTML = 'Asset<br>Error';
-      loadingStatus.textContent = 'Failed to load 3D sculpture.';
-      console.error('Model load error', event);
-    });
-
     sceneEl.addEventListener('arReady', () => {
       arReady = true;
-      maybeShowAR();
+      showAR();
+      if (!modelReady) {
+        trackingStatus.textContent = 'Scanning — model still loading';
+      }
+    });
+
+    modelEl.addEventListener('model-loaded', () => {
+      modelReady = true;
+      const mesh = modelEl.getObject3D('mesh');
+      if (mesh) {
+        const size = new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
+        console.log('Model size after scale:', size.x, size.y, size.z);
+      }
+      if (arReady && !hudCard.classList.contains('is-locked')) {
+        trackingStatus.textContent = 'Scanning — Point camera at target';
+      }
+    });
+
+    if (modelEl.getObject3D('mesh')) {
+      modelEl.emit('model-loaded');
+    }
+
+    modelEl.addEventListener('model-error', (event) => {
+      console.error('Model load error', event);
+      if (arReady && !hudCard.classList.contains('is-locked')) {
+        trackingStatus.textContent = 'Model failed to load — check .glb URL';
+      }
     });
 
     sceneEl.addEventListener('arError', (event) => {
       loadingTitle.innerHTML = 'Camera<br>Error';
-      loadingStatus.textContent = 'Check camera permissions and HTTPS.';
+      loadingStatus.textContent = 'Check camera permissions, HTTPS, and targets.mind URL.';
       console.error('MindAR Error', event);
     });
 
     targetEl.addEventListener('targetFound', () => {
-      trackingStatus.textContent = 'Target locked';
+      hudCard.classList.add('is-locked');
+      trackingStatus.textContent = 'Target locked — Model active';
     });
 
     targetEl.addEventListener('targetLost', () => {
-      trackingStatus.textContent = 'Point camera at target';
+      hudCard.classList.remove('is-locked');
+      trackingStatus.textContent = modelReady
+        ? 'Scanning — Point camera at target'
+        : 'Scanning — model still loading';
     });
   </script>
 </body>
