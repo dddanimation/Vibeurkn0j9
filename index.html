@@ -1,55 +1,85 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Foundations AR</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  
+
   <style>
-    body { margin: 0; overflow: hidden; background-color: #000; }
-    
-    /* This button forces the browser to grant camera access */
-    #start-button {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      padding: 20px 40px; font-size: 20px; background: #fff; color: #000;
-      border: none; border-radius: 10px; font-weight: bold; z-index: 9999;
-      cursor: pointer; box-shadow: 0 0 20px rgba(255,255,255,0.5);
-    }
-    
-    #loading-overlay {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.8); color: white; display: none;
-      justify-content: center; align-items: center; z-index: 9998;
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #000;
       font-family: sans-serif;
+    }
+
+    #start-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 20px 40px;
+      font-size: 20px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      z-index: 9999;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+
+    #loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9998;
+      padding: 24px;
+      text-align: center;
     }
   </style>
 </head>
 <body>
-
   <button id="start-button">START AR EXPERIENCE</button>
   <div id="loading-overlay">Loading Foundations AR...</div>
 
-  <a-scene 
-    mindar-image="imageTargetSrc: https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/targets.mind; autoStart: false; uiScanning: yes;" 
-    color-space="sRGB" 
-    renderer="colorManagement: true, physicallyCorrectLights" 
-    vr-mode-ui="enabled: false" 
-    device-orientation-permission-ui="enabled: false">
-    
+  <a-scene
+    mindar-image="imageTargetSrc: https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/targets.mind; autoStart: false; uiLoading: no; uiScanning: yes;"
+    color-space="sRGB"
+    renderer="colorManagement: true; physicallyCorrectLights: true"
+    xr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+  >
     <a-assets>
-      <a-asset-item id="sculpture" src="https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/enslaved.glb"></a-asset-item>
+      <a-asset-item
+        id="sculpture"
+        src="https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/enslaved.glb"
+      ></a-asset-item>
     </a-assets>
+
+    <a-light type="ambient" intensity="0.8"></a-light>
+    <a-light type="directional" intensity="1.2" position="1 2 2"></a-light>
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <a-entity mindar-image-target="targetIndex: 0">
-        <a-box position="0 0 0" scale="0.1 0.1 0.1" material="color: yellow; opacity: 0.8"></a-box>
-        
-        <a-gltf-model 
-            src="#sculpture" 
-            position="0 0 0.1" 
-            scale="0.1 0.1 0.1">
-        </a-gltf-model>
+    <a-entity id="ar-target" mindar-image-target="targetIndex: 0">
+      <!-- Temporary anchor check; remove once model placement is verified -->
+      <a-box position="0 0 0" scale="0.05 0.05 0.05" material="color: yellow; opacity: 0.6"></a-box>
+
+      <a-gltf-model
+        id="sculpture-model"
+        src="#sculpture"
+        position="0 0 0.05"
+        rotation="0 0 0"
+        scale="0.1 0.1 0.1"
+      ></a-gltf-model>
     </a-entity>
   </a-scene>
 
@@ -57,24 +87,57 @@
     const startButton = document.getElementById('start-button');
     const loading = document.getElementById('loading-overlay');
     const sceneEl = document.querySelector('a-scene');
+    const targetEl = document.getElementById('ar-target');
+    const modelEl = document.getElementById('sculpture-model');
+
+    let arReady = false;
+    let modelReady = false;
+
+    function maybeHideOverlay() {
+      if (arReady && modelReady) {
+        loading.style.display = 'none';
+      }
+    }
 
     startButton.addEventListener('click', () => {
       startButton.style.display = 'none';
       loading.style.display = 'flex';
-      
-      // Manually start the AR engine
-      const arSystem = sceneEl.systems["mindar-image-system"];
-      arSystem.start(); 
+
+      const arSystem = sceneEl.systems['mindar-image-system'];
+      if (!arSystem) {
+        loading.innerText = 'Error: MindAR system failed to initialize.';
+        return;
+      }
+      arSystem.start();
     });
 
-    sceneEl.addEventListener("arReady", (event) => {
-      loading.style.display = 'none';
-      console.log("MindAR is ready");
+    modelEl.addEventListener('model-loaded', () => {
+      modelReady = true;
+      maybeHideOverlay();
     });
 
-    sceneEl.addEventListener("arError", (event) => {
-      loading.innerText = "Error: Check camera permissions and HTTPS";
-      console.error("MindAR Error", event);
+    modelEl.addEventListener('model-error', (event) => {
+      loading.innerText = 'Error: Failed to load 3D model.';
+      console.error('Model load error', event);
+    });
+
+    sceneEl.addEventListener('arReady', () => {
+      arReady = true;
+      maybeHideOverlay();
+      console.log('MindAR is ready');
+    });
+
+    sceneEl.addEventListener('arError', (event) => {
+      loading.innerText = 'Error: Check camera permissions and HTTPS.';
+      console.error('MindAR Error', event);
+    });
+
+    targetEl.addEventListener('targetFound', () => {
+      console.log('Target found');
+    });
+
+    targetEl.addEventListener('targetLost', () => {
+      console.log('Target lost');
     });
   </script>
 </body>
