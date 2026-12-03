@@ -3,19 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Foundations AR</title>
+  <title>Foundations AR — Rodney “Qrcky” Elliott</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 
   <style>
+    :root {
+      --bg-light: #FFFFFF;
+      --ink-black: #000000;
+      --ink-muted: #4A4A4A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #000;
-      font-family: sans-serif;
+      background-color: #000000;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
     }
 
     a-scene,
@@ -23,41 +37,257 @@
       background: transparent !important;
     }
 
-    #start-button {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      padding: 20px 40px;
-      font-size: 20px;
-      background: #fff;
-      color: #000;
-      border: none;
-      border-radius: 10px;
-      font-weight: bold;
+    /* Editorial Start & Loading Screens */
+    .editorial-screen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-light);
+      color: var(--ink-black);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 24px) 24px calc(env(safe-area-inset-bottom, 24px) + 20px) 24px;
       z-index: 9999;
-      cursor: pointer;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+      transition: opacity 0.35s ease;
     }
 
     #loading-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      color: #fff;
       display: none;
-      justify-content: center;
-      align-items: center;
       z-index: 9998;
-      padding: 24px;
-      text-align: center;
+    }
+
+    /* Top Bold Geometric Graphic Motif */
+    .graphic-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-top: 8px;
+    }
+
+    .swiss-glyph {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    /* Bottom-Left Stacked Typography Block */
+    .editorial-footer {
+      width: 100%;
+      max-width: 420px;
+      text-align: left;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink-black);
+      margin: 0 0 12px 0;
+    }
+
+    .hero-title {
+      font-size: clamp(40px, 11vw, 56px);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      margin: 0 0 18px 0;
+      color: var(--ink-black);
+    }
+
+    .sub-headline {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      margin: 0 0 6px 0;
+      color: var(--ink-black);
+    }
+
+    .meta-details {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      margin: 0 0 24px 0;
+    }
+
+    /* Sharp Stark Action Button */
+    #start-button {
+      width: 100%;
+      padding: 16px 20px;
+      background-color: var(--ink-black);
+      color: var(--bg-light);
+      border: 2px solid var(--ink-black);
+      border-radius: 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    #start-button:active {
+      background-color: var(--bg-light);
+      color: var(--ink-black);
+    }
+
+    /* Minimal Loading Bar */
+    .loader-track {
+      width: 100%;
+      height: 4px;
+      background-color: #E5E5E5;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .loader-bar {
+      width: 40%;
+      height: 100%;
+      background-color: var(--ink-black);
+      animation: slideLoader 1.2s infinite ease-in-out;
+    }
+
+    @keyframes slideLoader {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    /* Live Camera HUD (Appears once AR is active) */
+    #ar-hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 16px) + 12px) 20px calc(env(safe-area-inset-bottom, 16px) + 16px) 20px;
+      z-index: 9000;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .hud-tag {
+      background: var(--bg-light);
+      color: var(--ink-black);
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      border: 1px solid var(--ink-black);
+    }
+
+    .hud-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      background: var(--ink-black);
+      color: var(--bg-light);
+      text-decoration: none;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      border: 1px solid var(--ink-black);
+    }
+
+    .hud-bottom {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink-black);
+      padding: 14px 16px;
+      border: 1px solid var(--ink-black);
+      max-width: 340px;
+    }
+
+    .hud-status {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin: 0 0 2px 0;
+    }
+
+    .hud-work-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
     }
   </style>
 </head>
 <body>
-  <button id="start-button">START AR EXPERIENCE</button>
-  <div id="loading-overlay">Loading Foundations AR...</div>
 
+  <!-- Start Screen -->
+  <div id="start-screen" class="editorial-screen">
+    <div class="graphic-header">
+      <svg class="swiss-glyph" viewBox="0 0 320 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M0 0H320V32H260V105C260 151.944 221.944 190 175 190C128.056 190 90 151.944 90 105V32H0V0ZM122 32V105C122 134.271 145.729 158 175 158C204.271 158 228 134.271 228 105V32H122Z" fill="#000000"/>
+        <rect x="0" y="148" width="42" height="42" fill="#000000"/>
+      </svg>
+    </div>
+
+    <div class="editorial-footer">
+      <p class="eyebrow">Augmented Reality</p>
+      <h1 class="hero-title">Foundations<br>AR Experience</h1>
+      <p class="sub-headline">Rodney “Qrcky” Elliott</p>
+      <p class="meta-details">
+        Public Sculpture &amp; Spatial Installation<br>
+        Camera access required
+      </p>
+      <button id="start-button" type="button">
+        <span>Start Experience</span>
+        <span>&rarr;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading Screen -->
+  <div id="loading-overlay" class="editorial-screen">
+    <div class="graphic-header">
+      <svg class="swiss-glyph" viewBox="0 0 320 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M0 0H320V32H260V105C260 151.944 221.944 190 175 190C128.056 190 90 151.944 90 105V32H0V0ZM122 32V105C122 134.271 145.729 158 175 158C204.271 158 228 134.271 228 105V32H122Z" fill="#000000"/>
+        <rect x="0" y="148" width="42" height="42" fill="#000000"/>
+      </svg>
+    </div>
+
+    <div class="editorial-footer">
+      <p class="eyebrow">Initializing</p>
+      <h2 class="hero-title" id="loading-title">Loading<br>Assets</h2>
+      <p class="sub-headline" id="loading-status">Preparing camera &amp; 3D sculpture</p>
+      <div class="loader-track">
+        <div class="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active AR Overlay -->
+  <div id="ar-hud">
+    <div class="hud-top">
+      <span class="hud-tag">QRCKY</span>
+      <div class="hud-links">
+        <a class="hud-btn" href="https://www.instagram.com/qrcky/" target="_blank" rel="noopener">Instagram</a>
+        <a class="hud-btn" href="https://www.qrcky.net" target="_blank" rel="noopener">Website</a>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <p class="hud-status" id="tracking-status">Point camera at target</p>
+      <p class="hud-work-title">Foundations — Spatial Layer</p>
+    </div>
+  </div>
+
+  <!-- A-Frame + MindAR Scene -->
   <a-scene
     mindar-image="imageTargetSrc: https://raw.githubusercontent.com/dddanimation/Vibeurkn0j9/main/targets.mind; autoStart: false; uiLoading: no; uiScanning: yes; filterMinCF: 0.0001; filterBeta: 0.001;"
     color-space="sRGB"
@@ -92,8 +322,14 @@
   </a-scene>
 
   <script>
+    const startScreen = document.getElementById('start-screen');
     const startButton = document.getElementById('start-button');
-    const loading = document.getElementById('loading-overlay');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loadingTitle = document.getElementById('loading-title');
+    const loadingStatus = document.getElementById('loading-status');
+    const arHud = document.getElementById('ar-hud');
+    const trackingStatus = document.getElementById('tracking-status');
+
     const sceneEl = document.querySelector('a-scene');
     const targetEl = document.getElementById('ar-target');
     const modelEl = document.getElementById('sculpture-model');
@@ -101,20 +337,22 @@
     let arReady = false;
     let modelReady = false;
 
-    function maybeHideOverlay() {
+    function maybeShowAR() {
       if (arReady && modelReady) {
-        loading.style.display = 'none';
+        loadingOverlay.style.display = 'none';
+        arHud.style.display = 'flex';
       }
     }
 
     startButton.addEventListener('click', () => {
       startButton.disabled = true;
-      startButton.style.display = 'none';
-      loading.style.display = 'flex';
+      startScreen.style.display = 'none';
+      loadingOverlay.style.display = 'flex';
 
       const arSystem = sceneEl.systems['mindar-image-system'];
       if (!arSystem) {
-        loading.innerText = 'Error: MindAR system failed to initialize.';
+        loadingTitle.innerHTML = 'System<br>Error';
+        loadingStatus.textContent = 'MindAR failed to initialize.';
         return;
       }
       arSystem.start();
@@ -122,31 +360,32 @@
 
     modelEl.addEventListener('model-loaded', () => {
       modelReady = true;
-      maybeHideOverlay();
+      maybeShowAR();
     });
 
     modelEl.addEventListener('model-error', (event) => {
-      loading.innerText = 'Error: Failed to load 3D model.';
+      loadingTitle.innerHTML = 'Asset<br>Error';
+      loadingStatus.textContent = 'Failed to load 3D sculpture.';
       console.error('Model load error', event);
     });
 
     sceneEl.addEventListener('arReady', () => {
       arReady = true;
-      maybeHideOverlay();
-      console.log('MindAR is ready');
+      maybeShowAR();
     });
 
     sceneEl.addEventListener('arError', (event) => {
-      loading.innerText = 'Error: Check camera permissions and HTTPS.';
+      loadingTitle.innerHTML = 'Camera<br>Error';
+      loadingStatus.textContent = 'Check camera permissions and HTTPS.';
       console.error('MindAR Error', event);
     });
 
     targetEl.addEventListener('targetFound', () => {
-      console.log('Target found');
+      trackingStatus.textContent = 'Target locked';
     });
 
     targetEl.addEventListener('targetLost', () => {
-      console.log('Target lost');
+      trackingStatus.textContent = 'Point camera at target';
     });
   </script>
 </body>
